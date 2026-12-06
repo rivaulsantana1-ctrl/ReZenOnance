@@ -1522,9 +1522,12 @@ function resolveBoundedAudioRange(targetUrl: string, requestedRange?: string): s
 }
 
 function parseQuality(value?: string): Quality {
-  const normalized = (value ?? 'LOSSLESS').toUpperCase();
-  if (normalized === 'ATMOS' || normalized === 'DOLBY_ATMOS' || normalized === 'DOLBY') return 'DOLBY_ATMOS';
-  if (normalized === 'LOSSLESS' || normalized === 'DOLBY_ATMOS' || normalized === 'HIGH' || normalized === 'LOW') return normalized;
+  const normalized = (value ?? 'LOSSLESS').toUpperCase().replace(/[-_\s]/g, '');
+  if (normalized === 'ATMOS' || normalized === 'DOLBYATMOS' || normalized === 'DOLBY') return 'DOLBY_ATMOS';
+  if (normalized === 'HIRES' || normalized === 'HIRESLOSSLESS' || normalized === 'MAX' || normalized === 'FLAC') return 'LOSSLESS';   if (normalized === 'LOSSLESS') return 'LOSSLESS';   if (normalized === 'HIGH') return 'HIGH';   if (normalized === 'LOW') return 'LOW';
+  if (normalized === 'LOSSLESS') return 'LOSSLESS';
+  if (normalized === 'HIGH') return 'HIGH';
+  if (normalized === 'LOW') return 'LOW';
   throw badRequest('quality must be LOSSLESS, DOLBY_ATMOS, HIGH, or LOW');
 }
 
