@@ -23,6 +23,8 @@ export class InstableProvider implements QobuzProvider {
       url: body.url,
       format: mimeFormat(body.mimeType) ?? 'flac',
       quality: typeof body.quality === 'number' ? String(body.quality) : quality,
+      sampleRate: numericField(body, ['sampling_rate', 'sampleRate', 'sample_rate']),
+      bitDepth: numericField(body, ['bit_depth', 'bitDepth']),
       manifest: 'none',
       encrypted: false,
     };
@@ -92,6 +94,13 @@ function toTrack(raw: RecordValue): QobuzTrack | null {
 
 function qualityId(quality: Quality): string { return quality === 'LOSSLESS' || quality === 'DOLBY_ATMOS' ? '27' : '5'; }
 function mimeFormat(value: unknown): string | undefined { return typeof value === 'string' ? value.split('/').pop() : undefined; }
+function numericField(body: RecordValue, keys: string[]): number | undefined {
+  for (const key of keys) {
+    const value = body[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value;
+  }
+  return undefined;
+}
 function isRecord(value: unknown): value is RecordValue { return typeof value === 'object' && value !== null; }
 function retryable(status: number): boolean { return status === 408 || status === 425 || status === 429 || status >= 500; }
 function delay(ms: number): Promise<void> { return new Promise(resolve => setTimeout(resolve, ms)); }
